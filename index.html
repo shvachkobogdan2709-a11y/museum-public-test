@@ -1727,7 +1727,7 @@ function updateProgress(){
 /* Test integration: optional reviewed static export; no credentials or private media. */
 try {
   const request=new XMLHttpRequest();
-  request.open("GET",new URL("museum-published.json",location.href).href,false);
+  request.open("GET","https://raw.githubusercontent.com/shvachkobogdan2709-a11y/muzei-nagrad/museum-db-integration-test/museum-published.json?t="+Date.now(),false);
   request.send();
   if(request.status===200){
     const snapshot=JSON.parse(request.responseText);
