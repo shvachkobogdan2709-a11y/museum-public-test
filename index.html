@@ -1738,6 +1738,13 @@ try {
         const award=AWARDS.find(a=>a.id===row.id);
         if(!award)continue;
         for(const key of allowed)if(typeof row[key]==="string")award[key]=safe(row[key]);
+        const validMedia=(v)=>typeof v==="string"&&/^https:\/\/ztdvavicravaqhvymwnp\.supabase\.co\/storage\/v1\/object\/public\/museum-published-media\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.(jpg|jpeg|png|webp|mp3|m4a|wav|glb|mp4)$/i.test(v);
+        const m=row.publishedMedia||{};
+        if(validMedia(m.image))award.photo=m.image;
+        if(validMedia(m.audio))award.audio=m.audio;
+        if(validMedia(m.model))award.publishedModel=m.model;
+        if(validMedia(m.video))award.media=[...(award.media||[]),{type:"video",src:m.video,caption:"Видеоэкскурсия"}];
+
       }
     }
   }
@@ -1971,7 +1978,9 @@ const awardModelSources = Object.freeze({
   patriotic: "patriotic-war-first-class-1942.glb",
   "labour-banner": "order-red-banner-labour.glb"
 });
-function suvorovDemoHTML(a){return '<div data-suv-demo data-model-src="'+awardModelSources[a.id]+'"><div style="display:flex;gap:8px;justify-content:center;margin-bottom:8px"><button type="button" class="btn ghost" data-suv-mode="photo" aria-pressed="true">Фото</button><button type="button" class="btn ghost" data-suv-mode="3d" aria-pressed="false">3D-модель</button></div><div data-suv-photo><div class="d-emb ph" style="--pbg:'+a.photoBg+'"><img src="'+a.photo+'" alt="'+a.name+'"></div><span class="zoom-hint">Нажмите на фото, чтобы увеличить</span></div><div data-suv-panel hidden><model-viewer alt="Объёмная реконструкция награды" camera-controls touch-action="none" camera-orbit="0deg 75deg 105%" field-of-view="30deg" shadow-intensity="1" style="width:100%;height:340px;background:radial-gradient(ellipse,#38332a,#171719);border-radius:14px"></model-viewer><button type="button" class="btn ghost" data-suv-reset>Сбросить</button><span class="zoom-hint" data-suv-status>Загрузка модели…</span><span class="zoom-hint">Приблизительная 3D-реконструкция по фотографиям. Точность рельефа не подтверждена.</span></div></div>';}
+const publishedModelSources=Object.fromEntries(AWARDS.filter(a=>a.publishedModel).map(a=>[a.id,a.publishedModel]));
+
+function suvorovDemoHTML(a){return '<div data-suv-demo data-model-src="'+(publishedModelSources[a.id]||awardModelSources[a.id])+'"><div style="display:flex;gap:8px;justify-content:center;margin-bottom:8px"><button type="button" class="btn ghost" data-suv-mode="photo" aria-pressed="true">Фото</button><button type="button" class="btn ghost" data-suv-mode="3d" aria-pressed="false">3D-модель</button></div><div data-suv-photo><div class="d-emb ph" style="--pbg:'+a.photoBg+'"><img src="'+a.photo+'" alt="'+a.name+'"></div><span class="zoom-hint">Нажмите на фото, чтобы увеличить</span></div><div data-suv-panel hidden><model-viewer alt="Объёмная реконструкция награды" camera-controls touch-action="none" camera-orbit="0deg 75deg 105%" field-of-view="30deg" shadow-intensity="1" style="width:100%;height:340px;background:radial-gradient(ellipse,#38332a,#171719);border-radius:14px"></model-viewer><button type="button" class="btn ghost" data-suv-reset>Сбросить</button><span class="zoom-hint" data-suv-status>Загрузка модели…</span><span class="zoom-hint">Приблизительная 3D-реконструкция по фотографиям. Точность рельефа не подтверждена.</span></div></div>';}
 function openAward(id){
   const a=byId[id]; if(!a) return;
   if(audBtn&&dContent.contains(audBtn)) stopRec();
@@ -1981,7 +1990,7 @@ function openAward(id){
   if(eraOf(a)!==era) setEra(eraOf(a));
   dContent.innerHTML=`
     <div class="d-top">
-      ${Object.hasOwn(awardModelSources,a.id)?suvorovDemoHTML(a):`<div><div class="d-emb${a.photo?" ph":""}"${a.photoBg?` style="--pbg:${a.photoBg}"`:""}>${a.photo?`<img src="${a.photo}" alt="${a.name}">`:emblem(a)}</div>${a.photo?`<span class="zoom-hint">Нажмите на фото, чтобы увеличить</span>`:""}</div>`}
+      ${(Object.hasOwn(publishedModelSources,a.id)||Object.hasOwn(awardModelSources,a.id))?suvorovDemoHTML(a):`<div><div class="d-emb${a.photo?" ph":""}"${a.photoBg?` style="--pbg:${a.photoBg}"`:""}>${a.photo?`<img src="${a.photo}" alt="${a.name}">`:emblem(a)}</div>${a.photo?`<span class="zoom-hint">Нажмите на фото, чтобы увеличить</span>`:""}</div>`}
       <div class="d-body">
         <span class="eyebrow">${ERAS.find(e=>e.id===hall.era).name} · ${hall.name}</span>
         <h2 id="dTitle">${a.name}</h2>
